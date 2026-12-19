@@ -8,18 +8,15 @@
 #include <random>
 #include "brain.h"
 
-// Заглушка: игнорирует входы, возвращает случайные выходы от -1 до 1
 class RandomBrain : public Brain {
     std::mt19937 rng;
     std::uniform_real_distribution<float> dist{-1.f, 1.f};
 
 public:
-    RandomBrain(unsigned seed) : rng(seed) {}
+    explicit RandomBrain(unsigned seed);
 
-    std::vector<float> think(const std::vector<float> &) override {
-        // выходы: [0] = повернуть, [1] = двигаться вперёд
-        return {dist(rng), dist(rng)};
-    }
+    // выходы: [0] = повернуть, [1] = двигаться вперёд
+    std::vector<float> think(const std::vector<float> &inputs) override;
 };
 
 #endif //MAIN_RANDOM_BRAIN_H

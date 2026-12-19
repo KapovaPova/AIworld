@@ -12,9 +12,13 @@ Render::Render(int width, int height, const char *title) {
     SetTargetFPS(hz > 0 ? hz : 60);
 }
 
-Render::~Render() { CloseWindow(); }
+Render::~Render() {
+    CloseWindow();
+}
 
-bool Render::shouldClose() const { return WindowShouldClose(); }
+bool Render::shouldClose() const {
+    return WindowShouldClose();
+}
 
 Input Render::pollInput() const {
     Input in;

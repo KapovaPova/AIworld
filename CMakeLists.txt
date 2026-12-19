@@ -18,6 +18,7 @@ add_executable(main main.cpp
         world.h
         render.cpp
         render.h
-        random_brain.h)
+        random_brain.h
+        random_brain.cpp)
 
 target_link_libraries(main PRIVATE raylib)
