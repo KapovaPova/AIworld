@@ -7,10 +7,12 @@
 
 #include <vector>
 #include "creature.h"
+#include "random_brain.h"
 
 class World {
     float width_, height_;
     std::vector<Creature> creatures_;
+    unsigned nextSeed = 1;
 
 public:
     World(float width, float height);
