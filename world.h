@@ -7,7 +7,6 @@
 
 #include <vector>
 #include "creature.h"
-#include "random_brain.h"
 
 class World {
     float width_, height_;

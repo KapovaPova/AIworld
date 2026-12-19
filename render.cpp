@@ -4,6 +4,7 @@
 
 #include "render.h"
 #include "raylib.h"
+#include <cmath>
 
 Render::Render(int width, int height, const char *title) {
     InitWindow(width, height, title);
@@ -29,6 +30,9 @@ void Render::draw(const World &world, const SimInfo &info) {
     ClearBackground(DARKGRAY);
     for (const Creature &c: world.creatures()) {
         DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, SKYBLUE);
+        DrawLine(static_cast<int>(c.x), static_cast<int>(c.y),
+                 static_cast<int>(c.x + std::cos(c.angle) * 14.f),
+                 static_cast<int>(c.y + std::sin(c.angle) * 14.f), WHITE);
     }
 
     std::string mode;
