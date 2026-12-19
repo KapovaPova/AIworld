@@ -21,7 +21,7 @@ int main() {
     std::uniform_real_distribution<float> distX(0.f, world.width());
     std::uniform_real_distribution<float> distY(0.f, world.height());
     for (int i = 0; i < 100; i++) {
-        world.spawn(distX(rng), distY(rng), i % 2 == 0 ? Kind::Neural : Kind::Seeker);
+        world.spawn(distX(rng), distY(rng), i % 2 == 0 ? Kind::Herbivore : Kind::Predator);
     }
 
     Render render(static_cast<int>(world.width()), static_cast<int>(world.height()), "Evolution");

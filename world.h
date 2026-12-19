@@ -12,8 +12,8 @@
 #include "world_config.h"
 
 struct WorldStats {
-    int blueCount = 0;
-    int redCount = 0;
+    int herbivoreCount = 0;
+    int predatorCount = 0;
     float avgEnergy = 0.f;
     unsigned maxGeneration = 0; // среди живых
     float avgLifespan = 0.f; // скользящее среднее по умершим голубым, в шагах
@@ -41,6 +41,7 @@ class World {
     void eat(Creature &c);
     void tryReproduce(Creature &c, std::vector<Creature> &newborns);
     void removeDead();
+    const SpeciesConfig &species(Kind kind) const;
 
 public:
     explicit World(const WorldConfig &cfg);

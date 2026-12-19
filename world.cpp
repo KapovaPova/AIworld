@@ -5,11 +5,14 @@
 #include "world.h"
 #include <algorithm>
 #include <cmath>
-#include "seeker_brain.h"
 #include "neural_brain.h"
 
 World::World(const WorldConfig &cfg) : cfg(cfg) {
     while (static_cast<int>(foodList.size()) < cfg.maxFood) spawnFood();
+}
+
+const SpeciesConfig &World::species(Kind kind) const {
+    return kind == Kind::Predator ? cfg.predator : cfg.herbivore;
 }
 
 void World::spawnFood() {
@@ -34,8 +37,8 @@ WorldStats World::stats() const {
     WorldStats s;
     float energySum = 0.f;
     for (const Creature &c: creatureList) {
-        if (c.kind == Kind::Seeker) s.redCount++;
-        else s.blueCount++;
+        if (c.kind == Kind::Predator) s.predatorCount++;
+        else s.herbivoreCount++;
         energySum += c.energy;
         s.maxGeneration = std::max(s.maxGeneration, c.generation);
     }
@@ -97,17 +100,18 @@ void World::update() {
 }
 
 void World::moveCreature(Creature &c) {
+    const SpeciesConfig &sp = species(c.kind);
     std::vector<float> out = c.brain->think(sense(c));
     float turn = out[0];
     float forward = std::max(0.f, out[1]);
 
     c.angle += turn * cfg.maxTurn;
-    c.x += std::cos(c.angle) * forward * cfg.maxSpeed;
-    c.y += std::sin(c.angle) * forward * cfg.maxSpeed;
+    c.x += std::cos(c.angle) * forward * sp.maxSpeed;
+    c.y += std::sin(c.angle) * forward * sp.maxSpeed;
     c.x = std::clamp(c.x, 0.f, cfg.width);
     c.y = std::clamp(c.y, 0.f, cfg.height);
 
-    c.energy -= cfg.baseDrain + cfg.moveCost * forward;
+    c.energy -= sp.baseDrain + sp.moveCost * forward;
 }
 
 void World::eat(Creature &c) {
@@ -127,7 +131,7 @@ void World::eat(Creature &c) {
 }
 
 void World::tryReproduce(Creature &c, std::vector<Creature> &newborns) {
-    if (c.energy < cfg.reproduceEnergy) return;
+    if (c.energy < species(c.kind).reproduceEnergy) return;
     if (static_cast<int>(creatureList.size() + newborns.size()) >= cfg.maxCreatures) return;
 
     std::unique_ptr<Brain> childBrain = c.brain->clone();
@@ -154,7 +158,7 @@ void World::removeDead() {
     for (const Creature &c: creatureList) {
         if (c.energy > 0.f) continue;
         deaths++;
-        if (c.kind == Kind::Neural) {
+        if (c.kind == Kind::Herbivore) {
             float age = static_cast<float>(c.age);
             if (lifespanAvg <= 0.f) lifespanAvg = age;
             else lifespanAvg += cfg.lifespanSmoothing * (age - lifespanAvg);
@@ -169,11 +173,7 @@ void World::spawn(float x, float y, Kind kind) {
     c.y = y;
     c.id = nextId++;
     c.kind = kind;
-    if (kind == Kind::Seeker) {
-        c.brain = std::make_unique<SeekerBrain>();
-    } else {
-        c.brain = std::make_unique<NeuralBrain>(cfg.rayCount + 1, 8, 2, nextSeed++);
-    }
+    c.brain = std::make_unique<NeuralBrain>(cfg.rayCount + 1, 8, 2, nextSeed++);
     creatureList.push_back(std::move(c));
 }
 

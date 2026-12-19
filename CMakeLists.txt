@@ -19,8 +19,6 @@ add_executable(main main.cpp
         render.cpp
         render.h
         food.h
-        seeker_brain.cpp
-        seeker_brain.h
         neural_brain.cpp
         neural_brain.h
         world_config.h)

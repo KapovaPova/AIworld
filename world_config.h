@@ -5,14 +5,18 @@
 #ifndef MAIN_WORLD_CONFIG_H
 #define MAIN_WORLD_CONFIG_H
 
+struct SpeciesConfig {
+    float maxSpeed = 1.f;
+    float baseDrain = 0.05f;
+    float moveCost = 0.05f;
+    float reproduceEnergy = 150.f;
+};
+
 struct WorldConfig {
     float width = 1280.f;
     float height = 720.f;
 
     float maxTurn = 0.1f;      // радиан за шаг
-    float maxSpeed = 1.f;      // пикселей за шаг
-    float baseDrain = 0.05f;
-    float moveCost = 0.05f;
     float maxEnergy = 200.f;
 
     int maxFood = 100;
@@ -25,7 +29,6 @@ struct WorldConfig {
     float rayLength = 150.f;
     float senseRadius = 6.f;
 
-    float reproduceEnergy = 150.f;
     float offspringShare = 0.5f;
     float mutationRate = 0.1f;
     float mutationStrength = 0.2f;
@@ -33,6 +36,9 @@ struct WorldConfig {
     int maxCreatures = 1000;
 
     float lifespanSmoothing = 0.02f;
+
+    SpeciesConfig herbivore;
+    SpeciesConfig predator;
 };
 
 #endif //MAIN_WORLD_CONFIG_H
