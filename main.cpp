@@ -17,13 +17,13 @@ int main() {
     World world(1280.f, 720.f);
 
     std::mt19937 rng(123);
-    std::uniform_real_distribution distX(0.f, 1280.f);
-    std::uniform_real_distribution distY(0.f, 720.f);
+    std::uniform_real_distribution<float> distX(0.f, world.width());
+    std::uniform_real_distribution<float> distY(0.f, world.height());
     for (int i = 0; i < 100; i++) {
         world.spawn(distX(rng), distY(rng));
     }
 
-    Render render(1280, 720, "Evolution");
+    Render render(static_cast<int>(world.width()), static_cast<int>(world.height()), "Evolution");
 
     std::vector<float> history;
     unsigned long long lastSample = 0;

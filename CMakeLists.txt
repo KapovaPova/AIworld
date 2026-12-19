@@ -18,8 +18,6 @@ add_executable(main main.cpp
         world.h
         render.cpp
         render.h
-        random_brain.h
-        random_brain.cpp
         food.h
         seeker_brain.cpp
         seeker_brain.h

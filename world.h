@@ -12,7 +12,7 @@
 
 struct WorldStats {
     int blueCount = 0;
-    int orangeCount = 0;
+    int redCount = 0;
     float avgEnergy = 0.f;
     unsigned maxGeneration = 0; // среди живых
     float avgLifespan = 0.f; // скользящее среднее по умершим голубым, в шагах
@@ -55,7 +55,7 @@ class World {
     std::mt19937 foodRng{42};
     unsigned nextSeed = 1;
 
-    void refillFood();
+    void spawnFood();
     void growFood();
 
 public:
@@ -65,7 +65,8 @@ public:
           int rayCount = 5, float fov = 2.094f, float rayLength = 150.f, float senseRadius = 6.f,
           float reproduceEnergy = 150.f, float offspringShare = 0.5f,
           float mutationRate = 0.1f, float mutationStrength = 0.2f,
-          float spawnDistance = 15.f, int maxCreatures = 1000, float foodSpawnRate = 1.f, float lifespanSmoothing = 0.02f);
+          float spawnDistance = 15.f, int maxCreatures = 1000, float foodSpawnRate = 1.f,
+          float lifespanSmoothing = 0.02f);
 
     WorldStats stats() const;
 

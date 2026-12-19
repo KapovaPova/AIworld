@@ -20,7 +20,8 @@ public:
     virtual std::unique_ptr<Brain> clone() const { return nullptr; }
 
     // случайно меняет часть параметров
-    virtual void mutate(std::mt19937 &rng, float rate, float strength) {}
+    virtual void mutate(std::mt19937 &rng, float rate, float strength) {
+    }
 };
 
 #endif //MAIN_BRAIN_H

@@ -5,7 +5,6 @@
 #include "world.h"
 #include <algorithm>
 #include <cmath>
-#include "random_brain.h"
 #include "seeker_brain.h"
 #include "neural_brain.h"
 
@@ -24,14 +23,32 @@ World::World(float width, float height, float maxTurn, float maxSpeed,
       mutationRate(mutationRate), mutationStrength(mutationStrength),
       spawnDistance(spawnDistance), maxCreatures(maxCreatures), foodSpawnRate(foodSpawnRate),
       lifespanSmoothing(lifespanSmoothing) {
-    refillFood();
+    while (static_cast<int>(foodList.size()) < maxFood) spawnFood();
+}
+
+void World::spawnFood() {
+    std::uniform_real_distribution<float> distX(0.f, worldWidth);
+    std::uniform_real_distribution<float> distY(0.f, worldHeight);
+    Food f;
+    f.x = distX(foodRng);
+    f.y = distY(foodRng);
+    f.energy = foodEnergy;
+    foodList.push_back(f);
+}
+
+void World::growFood() {
+    foodAccumulator += foodSpawnRate;
+    while (foodAccumulator >= 1.f) {
+        foodAccumulator -= 1.f;
+        if (static_cast<int>(foodList.size()) < maxFood) spawnFood();
+    }
 }
 
 WorldStats World::stats() const {
     WorldStats s;
     float energySum = 0.f;
     for (const Creature &c: creatureList) {
-        if (c.kind == 1) s.orangeCount++;
+        if (c.kind == 1) s.redCount++;
         else s.blueCount++;
         energySum += c.energy;
         s.maxGeneration = std::max(s.maxGeneration, c.generation);
@@ -42,21 +59,6 @@ WorldStats World::stats() const {
     s.deaths = deaths;
     s.steps = steps;
     return s;
-}
-
-void World::growFood() {
-    foodAccumulator += foodSpawnRate;
-    std::uniform_real_distribution<float> distX(0.f, worldWidth);
-    std::uniform_real_distribution<float> distY(0.f, worldHeight);
-    while (foodAccumulator >= 1.f) {
-        foodAccumulator -= 1.f;
-        if (static_cast<int>(foodList.size()) >= maxFood) continue;
-        Food f;
-        f.x = distX(foodRng);
-        f.y = distY(foodRng);
-        f.energy = foodEnergy;
-        foodList.push_back(f);
-    }
 }
 
 float World::rayAngle(const Creature &c, int i) const {
@@ -89,18 +91,6 @@ int World::numRays() const {
 
 float World::rayLen() const {
     return rayLength;
-}
-
-void World::refillFood() {
-    std::uniform_real_distribution<float> distX(0.f, worldWidth);
-    std::uniform_real_distribution<float> distY(0.f, worldHeight);
-    while (static_cast<int>(foodList.size()) < maxFood) {
-        Food f;
-        f.x = distX(foodRng);
-        f.y = distY(foodRng);
-        f.energy = foodEnergy;
-        foodList.push_back(f);
-    }
 }
 
 void World::update() {

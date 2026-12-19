@@ -88,12 +88,13 @@ void Render::draw(const World &world, const SimInfo &info, const std::vector<flo
     const WorldStats &s = info.stats;
     int px = GetScreenWidth() - 320;
     DrawText(("Blue: " + std::to_string(s.blueCount)).c_str(), px, 10, 20, SKYBLUE);
-    DrawText(("Red: " + std::to_string(s.orangeCount)).c_str(), px, 35, 20, RED);
+    DrawText(("Red: " + std::to_string(s.redCount)).c_str(), px, 35, 20, RED);
     DrawText(("Avg energy: " + std::to_string(static_cast<int>(s.avgEnergy))).c_str(), px, 60, 20, RAYWHITE);
     DrawText(("Max generation: " + std::to_string(s.maxGeneration)).c_str(), px, 85, 20, RAYWHITE);
     DrawText(("Births: " + std::to_string(s.births)).c_str(), px, 110, 20, RAYWHITE);
     DrawText(("Deaths: " + std::to_string(s.deaths)).c_str(), px, 135, 20, RAYWHITE);
-    DrawText(("Avg lifespan (blue): " + std::to_string(static_cast<int>(s.avgLifespan))).c_str(), px, 160, 20, RAYWHITE);
+    DrawText(("Avg lifespan (blue): " + std::to_string(static_cast<int>(s.avgLifespan))).c_str(), px, 160, 20,
+             RAYWHITE);
     drawGraph(history, px, 195, 300, 120);
 
     EndDrawing();
