@@ -9,11 +9,45 @@
 
 World::World(float width, float height, float maxTurn, float maxSpeed,
              int maxFood, float foodEnergy, float eatRadius,
-             float baseDrain, float moveCost, float maxEnergy)
+             float baseDrain, float moveCost, float maxEnergy,
+             int rayCount, float fov, float rayLength, float senseRadius)
     : worldWidth(width), worldHeight(height), maxTurn(maxTurn), maxSpeed(maxSpeed),
       maxFood(maxFood), foodEnergy(foodEnergy), eatRadius(eatRadius),
-      baseDrain(baseDrain), moveCost(moveCost), maxEnergy(maxEnergy) {
+      baseDrain(baseDrain), moveCost(moveCost), maxEnergy(maxEnergy),
+      rayCount(rayCount), fov(fov), rayLength(rayLength), senseRadius(senseRadius) {
     refillFood();
+}
+
+float World::rayAngle(const Creature &c, int i) const {
+    if (rayCount <= 1) return c.angle;
+    return c.angle - fov / 2.f + fov * i / (rayCount - 1);
+}
+
+std::vector<float> World::sense(const Creature &c) const {
+    std::vector<float> inputs(rayCount + 1, 0.f);
+    for (int i = 0; i < rayCount; i++) {
+        float dirX = std::cos(rayAngle(c, i));
+        float dirY = std::sin(rayAngle(c, i));
+        for (const Food &f: foodList) {
+            float vx = f.x - c.x;
+            float vy = f.y - c.y;
+            float along = vx * dirX + vy * dirY;
+            if (along < 0.f || along > rayLength) continue;
+            float across = std::abs(vx * dirY - vy * dirX);
+            if (across > senseRadius) continue;
+            inputs[i] = std::max(inputs[i], 1.f - along / rayLength);
+        }
+    }
+    inputs[rayCount] = c.energy / maxEnergy;
+    return inputs;
+}
+
+int World::numRays() const {
+    return rayCount;
+}
+
+float World::rayLen() const {
+    return rayLength;
 }
 
 void World::refillFood() {
@@ -32,7 +66,7 @@ void World::update() {
     for (Creature &c: creatureList) {
         if (!c.brain) continue;
 
-        std::vector<float> out = c.brain->think({});
+        std::vector<float> out = c.brain->think(sense(c));
         float turn = out[0];
         float forward = std::max(0.f, out[1]);
 
@@ -69,6 +103,7 @@ void World::spawn(float x, float y) {
     Creature c;
     c.x = x;
     c.y = y;
+    c.id = nextId++;
     c.brain = std::make_unique<RandomBrain>(nextSeed++);
     creatureList.push_back(std::move(c));
 }

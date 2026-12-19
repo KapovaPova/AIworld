@@ -12,11 +12,13 @@ struct Input {
     bool faster = false;
     bool slower = false;
     bool toggleMax = false;
+    bool toggleRays = false;
 };
 
 struct SimInfo {
     bool paused = false;
     bool maxMode = false;
+    bool showRays = false;
     int speed = 1;
 };
 

@@ -26,6 +26,7 @@ Input Render::pollInput() const {
     in.faster = IsKeyPressed(KEY_UP);
     in.slower = IsKeyPressed(KEY_DOWN);
     in.toggleMax = IsKeyPressed(KEY_M);
+    in.toggleRays = IsKeyPressed(KEY_R);
     return in;
 }
 
@@ -38,6 +39,16 @@ void Render::draw(const World &world, const SimInfo &info) {
     }
 
     for (const Creature &c: world.creatures()) {
+        if (info.showRays) {
+            std::vector<float> values = world.sense(c);
+            for (int i = 0; i < world.numRays(); i++) {
+                float a = world.rayAngle(c, i);
+                Color col = values[i] > 0.f ? YELLOW : Fade(WHITE, 0.2f);
+                DrawLine(static_cast<int>(c.x), static_cast<int>(c.y),
+                         static_cast<int>(c.x + std::cos(a) * world.rayLen()),
+                         static_cast<int>(c.y + std::sin(a) * world.rayLen()), col);
+            }
+        }
         DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, SKYBLUE);
         DrawLine(static_cast<int>(c.x), static_cast<int>(c.y),
                  static_cast<int>(c.x + std::cos(c.angle) * 14.f),
@@ -55,12 +66,12 @@ void Render::draw(const World &world, const SimInfo &info) {
 
     int line = 0;
     for (const Creature &c: world.creatures()) {
-        std::string text = "Creature " + std::to_string(line + 1) + ": " + std::to_string(static_cast<int>(c.energy));
+        std::string text = "Creature " + std::to_string(c.id) + ": " + std::to_string(static_cast<int>(c.energy));
         DrawText(text.c_str(), 10, 90 + line * 20, 10, LIGHTGRAY);
         line++;
     }
 
-    DrawText("Space: pause | Up/Down: speed | M: max", 10, GetScreenHeight() - 26, 20, LIGHTGRAY);
+    DrawText("Space: pause | Up/Down: speed | M: max | R: rays", 10, GetScreenHeight() - 26, 20, LIGHTGRAY);
 
     EndDrawing();
 }

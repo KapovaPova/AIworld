@@ -20,6 +20,7 @@ int main() {
 
     bool paused = false;
     bool maxMode = false;
+    bool showRays = false;
     int speedIdx = 0;
 
     auto prev = Clock::now();
@@ -29,6 +30,7 @@ int main() {
         Input in = render.pollInput();
         if (in.togglePause) paused = !paused;
         if (in.toggleMax) maxMode = !maxMode;
+        if (in.toggleRays) showRays = !showRays;
         if (in.faster && speedIdx < kSpeedCount - 1) speedIdx++;
         if (in.slower && speedIdx > 0) speedIdx--;
 
@@ -61,6 +63,8 @@ int main() {
         info.paused = paused;
         info.maxMode = maxMode;
         info.speed = kSpeeds[speedIdx];
+        info.showRays = showRays;
+
         render.draw(world, info);
     }
     return 0;
