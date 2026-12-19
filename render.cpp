@@ -5,6 +5,7 @@
 #include "render.h"
 #include "raylib.h"
 #include <cmath>
+#include <algorithm>
 
 Render::Render(int width, int height, const char *title) {
     InitWindow(width, height, title);
@@ -30,7 +31,26 @@ Input Render::pollInput() const {
     return in;
 }
 
-void Render::draw(const World &world, const SimInfo &info) {
+static void drawGraph(const std::vector<float> &history, int x, int y, int w, int h) {
+    DrawRectangle(x, y, w, h, Fade(BLACK, 0.4f));
+    DrawRectangleLines(x, y, w, h, GRAY);
+    if (history.size() < 2) return;
+
+    size_t count = std::min(history.size(), static_cast<size_t>(w));
+    size_t start = history.size() - count;
+    float maxValue = 1.f;
+    for (size_t i = start; i < history.size(); i++) maxValue = std::max(maxValue, history[i]);
+
+    float step = static_cast<float>(w) / static_cast<float>(count - 1);
+    for (size_t i = 1; i < count; i++) {
+        float v0 = history[start + i - 1] / maxValue;
+        float v1 = history[start + i] / maxValue;
+        DrawLineV({x + (i - 1) * step, y + h - v0 * h}, {x + i * step, y + h - v1 * h}, GREEN);
+    }
+    DrawText(std::to_string(static_cast<int>(maxValue)).c_str(), x + 4, y + 2, 12, LIGHTGRAY);
+}
+
+void Render::draw(const World &world, const SimInfo &info, const std::vector<float> &history) {
     BeginDrawing();
     ClearBackground(DARKGRAY);
 
@@ -49,7 +69,7 @@ void Render::draw(const World &world, const SimInfo &info) {
                          static_cast<int>(c.y + std::sin(a) * world.rayLen()), col);
             }
         }
-        DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, (c.kind == 1 ? ORANGE : SKYBLUE));
+        DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, (c.kind == 1 ? RED : SKYBLUE));
         DrawLine(static_cast<int>(c.x), static_cast<int>(c.y),
                  static_cast<int>(c.x + std::cos(c.angle) * 14.f),
                  static_cast<int>(c.y + std::sin(c.angle) * 14.f), WHITE);
@@ -63,16 +83,18 @@ void Render::draw(const World &world, const SimInfo &info) {
     DrawText(("Speed: " + mode).c_str(), 10, 10, 20, RAYWHITE);
     DrawText(("FPS: " + std::to_string(GetFPS())).c_str(), 10, 35, 20, RAYWHITE);
     DrawText(("Creatures: " + std::to_string(world.creatures().size())).c_str(), 10, 60, 20, RAYWHITE);
-
-    int line = 0;
-    for (const Creature &c: world.creatures()) {
-        std::string text = "Creature " + std::to_string(c.id) + ": " + std::to_string(static_cast<int>(c.energy));
-        DrawText(text.c_str(), 10, 90 + line * 20, 10, LIGHTGRAY);
-        line++;
-        if (line == 30) break;
-    }
-
     DrawText("Space: pause | Up/Down: speed | M: max | R: rays", 10, GetScreenHeight() - 26, 20, LIGHTGRAY);
+
+    const WorldStats &s = info.stats;
+    int px = GetScreenWidth() - 320;
+    DrawText(("Blue: " + std::to_string(s.blueCount)).c_str(), px, 10, 20, SKYBLUE);
+    DrawText(("Red: " + std::to_string(s.orangeCount)).c_str(), px, 35, 20, RED);
+    DrawText(("Avg energy: " + std::to_string(static_cast<int>(s.avgEnergy))).c_str(), px, 60, 20, RAYWHITE);
+    DrawText(("Max generation: " + std::to_string(s.maxGeneration)).c_str(), px, 85, 20, RAYWHITE);
+    DrawText(("Births: " + std::to_string(s.births)).c_str(), px, 110, 20, RAYWHITE);
+    DrawText(("Deaths: " + std::to_string(s.deaths)).c_str(), px, 135, 20, RAYWHITE);
+    DrawText(("Avg lifespan (blue): " + std::to_string(static_cast<int>(s.avgLifespan))).c_str(), px, 160, 20, RAYWHITE);
+    drawGraph(history, px, 195, 300, 120);
 
     EndDrawing();
 }

@@ -15,15 +15,33 @@ World::World(float width, float height, float maxTurn, float maxSpeed,
              int rayCount, float fov, float rayLength, float senseRadius,
              float reproduceEnergy, float offspringShare,
              float mutationRate, float mutationStrength,
-             float spawnDistance, int maxCreatures, float foodSpawnRate)
+             float spawnDistance, int maxCreatures, float foodSpawnRate, float lifespanSmoothing)
     : worldWidth(width), worldHeight(height), maxTurn(maxTurn), maxSpeed(maxSpeed),
       maxFood(maxFood), foodEnergy(foodEnergy), eatRadius(eatRadius),
       baseDrain(baseDrain), moveCost(moveCost), maxEnergy(maxEnergy),
       rayCount(rayCount), fov(fov), rayLength(rayLength), senseRadius(senseRadius),
       reproduceEnergy(reproduceEnergy), offspringShare(offspringShare),
       mutationRate(mutationRate), mutationStrength(mutationStrength),
-      spawnDistance(spawnDistance), maxCreatures(maxCreatures), foodSpawnRate(foodSpawnRate) {
+      spawnDistance(spawnDistance), maxCreatures(maxCreatures), foodSpawnRate(foodSpawnRate),
+      lifespanSmoothing(lifespanSmoothing) {
     refillFood();
+}
+
+WorldStats World::stats() const {
+    WorldStats s;
+    float energySum = 0.f;
+    for (const Creature &c: creatureList) {
+        if (c.kind == 1) s.orangeCount++;
+        else s.blueCount++;
+        energySum += c.energy;
+        s.maxGeneration = std::max(s.maxGeneration, c.generation);
+    }
+    if (!creatureList.empty()) s.avgEnergy = energySum / static_cast<float>(creatureList.size());
+    s.avgLifespan = lifespanAvg;
+    s.births = births;
+    s.deaths = deaths;
+    s.steps = steps;
+    return s;
 }
 
 void World::growFood() {
@@ -86,11 +104,14 @@ void World::refillFood() {
 }
 
 void World::update() {
+    steps++;
+
     std::vector<Creature> newborns;
     std::uniform_real_distribution<float> angleDist(0.f, 6.2832f);
 
     for (Creature &c: creatureList) {
         if (!c.brain) continue;
+        c.age++;
 
         std::vector<float> out = c.brain->think(sense(c));
         float turn = out[0];
@@ -132,10 +153,22 @@ void World::update() {
                 child.energy = c.energy * offspringShare;
                 child.id = nextId++;
                 child.kind = c.kind;
+                child.generation = c.generation + 1;
+                births++;
                 child.brain = std::move(childBrain);
                 c.energy -= child.energy;
                 newborns.push_back(std::move(child));
             }
+        }
+    }
+
+    for (const Creature &c: creatureList) {
+        if (c.energy > 0.f) continue;
+        deaths++;
+        if (c.kind == 0) {
+            float age = static_cast<float>(c.age);
+            if (lifespanAvg <= 0.f) lifespanAvg = age;
+            else lifespanAvg += lifespanSmoothing * (age - lifespanAvg);
         }
     }
 

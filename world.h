@@ -10,6 +10,17 @@
 #include <random>
 #include "food.h"
 
+struct WorldStats {
+    int blueCount = 0;
+    int orangeCount = 0;
+    float avgEnergy = 0.f;
+    unsigned maxGeneration = 0; // среди живых
+    float avgLifespan = 0.f; // скользящее среднее по умершим голубым, в шагах
+    unsigned long long births = 0;
+    unsigned long long deaths = 0;
+    unsigned long long steps = 0;
+};
+
 class World {
     float worldWidth, worldHeight;
     float maxTurn;
@@ -32,6 +43,11 @@ class World {
     int maxCreatures;
     float foodSpawnRate;
     float foodAccumulator = 0.f;
+    float lifespanSmoothing;
+    float lifespanAvg = 0.f;
+    unsigned long long births = 0;
+    unsigned long long deaths = 0;
+    unsigned long long steps = 0;
     std::mt19937 mutationRng{7};
     unsigned nextId = 1;
     std::vector<Creature> creatureList;
@@ -49,7 +65,9 @@ public:
           int rayCount = 5, float fov = 2.094f, float rayLength = 150.f, float senseRadius = 6.f,
           float reproduceEnergy = 150.f, float offspringShare = 0.5f,
           float mutationRate = 0.1f, float mutationStrength = 0.2f,
-          float spawnDistance = 15.f, int maxCreatures = 1000, float foodSpawnRate = 1.f);
+          float spawnDistance = 15.f, int maxCreatures = 1000, float foodSpawnRate = 1.f, float lifespanSmoothing = 0.02f);
+
+    WorldStats stats() const;
 
     float rayAngle(const Creature &c, int i) const;
 

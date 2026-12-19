@@ -20,6 +20,7 @@ struct SimInfo {
     bool maxMode = false;
     bool showRays = false;
     int speed = 1;
+    WorldStats stats;
 };
 
 class Render {
@@ -32,7 +33,7 @@ public:
 
     Input pollInput() const;
 
-    void draw(const World &world, const SimInfo &info);
+    void draw(const World &world, const SimInfo &info, const std::vector<float> &history);
 };
 
 #endif //MAIN_RENDER_H

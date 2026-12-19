@@ -14,6 +14,8 @@ struct Creature {
     float energy = 100.f;
     unsigned id = 0;
     int kind = 0;
+    unsigned age = 0;
+    unsigned generation = 0;
     std::unique_ptr<Brain> brain;
 };
 

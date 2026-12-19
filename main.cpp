@@ -2,6 +2,7 @@
 #include "world.h"
 #include <random>
 #include "render.h"
+#include <vector>
 
 using Clock = std::chrono::steady_clock;
 
@@ -10,6 +11,7 @@ const int kMaxStepsPerFrame = 5;
 const int kSpeeds[] = {1, 2, 4, 8, 16};
 const int kSpeedCount = 5;
 const double kMaxModeBudget = 0.016; // сколько секунд считаем между кадрами в режиме "максимум"
+const unsigned long long kSampleSteps = 300; // точка графика раз в 5 секунд симуляции
 
 int main() {
     World world(1280.f, 720.f);
@@ -22,6 +24,9 @@ int main() {
     }
 
     Render render(1280, 720, "Evolution");
+
+    std::vector<float> history;
+    unsigned long long lastSample = 0;
 
     bool paused = false;
     bool maxMode = false;
@@ -64,13 +69,20 @@ int main() {
             if (accumulator >= kStep) accumulator = 0.0;
         }
 
+        WorldStats st = world.stats();
+        while (lastSample < st.steps / kSampleSteps) {
+            lastSample++;
+            history.push_back(st.avgLifespan);
+        }
+
         SimInfo info;
         info.paused = paused;
         info.maxMode = maxMode;
         info.speed = kSpeeds[speedIdx];
         info.showRays = showRays;
+        info.stats = st;
 
-        render.draw(world, info);
+        render.draw(world, info, history);
     }
     return 0;
 }
