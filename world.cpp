@@ -8,9 +8,11 @@
 #include "random_brain.h"
 
 World::World(float width, float height, float maxTurn, float maxSpeed,
-             int maxFood, float foodEnergy, float eatRadius)
+             int maxFood, float foodEnergy, float eatRadius,
+             float baseDrain, float moveCost, float maxEnergy)
     : worldWidth(width), worldHeight(height), maxTurn(maxTurn), maxSpeed(maxSpeed),
-      maxFood(maxFood), foodEnergy(foodEnergy), eatRadius(eatRadius) {
+      maxFood(maxFood), foodEnergy(foodEnergy), eatRadius(eatRadius),
+      baseDrain(baseDrain), moveCost(moveCost), maxEnergy(maxEnergy) {
     refillFood();
 }
 
@@ -41,6 +43,8 @@ void World::update() {
         c.x = std::clamp(c.x, 0.f, worldWidth);
         c.y = std::clamp(c.y, 0.f, worldHeight);
 
+        c.energy -= baseDrain + moveCost * forward;
+
         for (size_t i = 0; i < foodList.size();) {
             float dx = foodList[i].x - c.x;
             float dy = foodList[i].y - c.y;
@@ -52,7 +56,11 @@ void World::update() {
                 i++;
             }
         }
+
+        c.energy = std::min(c.energy, maxEnergy);
     }
+
+    std::erase_if(creatureList, [](const Creature &c) { return c.energy <= 0.f; });
 
     refillFood();
 }

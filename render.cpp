@@ -51,10 +51,16 @@ void Render::draw(const World &world, const SimInfo &info) {
 
     DrawText(("Speed: " + mode).c_str(), 10, 10, 20, RAYWHITE);
     DrawText(("FPS: " + std::to_string(GetFPS())).c_str(), 10, 35, 20, RAYWHITE);
-    if (!world.creatures().empty())
-        DrawText(("Energy: " + std::to_string(static_cast<int>(world.creatures()[0].energy))).c_str(),
-                 10, 60, 20, RAYWHITE);
-    else DrawText("Energy: ", 10, 60, 20, RAYWHITE);
-    DrawText("Space: pause | Up/Down: speed | M: max", 10, 85, 20, LIGHTGRAY);
+    DrawText(("Creatures: " + std::to_string(world.creatures().size())).c_str(), 10, 60, 20, RAYWHITE);
+
+    int line = 0;
+    for (const Creature &c: world.creatures()) {
+        std::string text = "Creature " + std::to_string(line + 1) + ": " + std::to_string(static_cast<int>(c.energy));
+        DrawText(text.c_str(), 10, 90 + line * 20, 10, LIGHTGRAY);
+        line++;
+    }
+
+    DrawText("Space: pause | Up/Down: speed | M: max", 10, GetScreenHeight() - 26, 20, LIGHTGRAY);
+
     EndDrawing();
 }

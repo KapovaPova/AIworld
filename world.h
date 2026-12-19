@@ -17,6 +17,9 @@ class World {
     int maxFood;
     float foodEnergy;
     float eatRadius;
+    float baseDrain;
+    float moveCost;
+    float maxEnergy;
     std::vector<Creature> creatureList;
     std::vector<Food> foodList;
     std::mt19937 foodRng{42};
@@ -26,7 +29,8 @@ class World {
 
 public:
     World(float width, float height, float maxTurn = 0.1f, float maxSpeed = 2.f,
-          int maxFood = 50, float foodEnergy = 30.f, float eatRadius = 12.f);
+      int maxFood = 50, float foodEnergy = 30.f, float eatRadius = 12.f,
+      float baseDrain = 0.05f, float moveCost = 0.05f, float maxEnergy = 200.f);
 
     void update();
 

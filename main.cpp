@@ -12,7 +12,9 @@ const double kMaxModeBudget = 0.016; // сколько секунд считае
 
 int main() {
     World world(1280.f, 720.f);
-    world.spawn(640.f, 360.f);
+    for (int i = 0; i < 10; i++) {
+        world.spawn(100.f + i * 110.f, 360.f);
+    }
 
     Render render(1280, 720, "Evolution");
 
