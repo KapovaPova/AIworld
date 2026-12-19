@@ -8,12 +8,14 @@
 #include <memory>
 #include "brain.h"
 
+enum class Kind { Neural, Seeker };
+
 struct Creature {
     float x = 0.f, y = 0.f;
     float angle = 0.f;
     float energy = 100.f;
     unsigned id = 0;
-    int kind = 0;
+    Kind kind = Kind::Neural;
     unsigned age = 0;
     unsigned generation = 0;
     std::unique_ptr<Brain> brain;

@@ -1,0 +1,38 @@
+//
+// Created by Aleksandr on 12/19/2026.
+//
+
+#ifndef MAIN_WORLD_CONFIG_H
+#define MAIN_WORLD_CONFIG_H
+
+struct WorldConfig {
+    float width = 1280.f;
+    float height = 720.f;
+
+    float maxTurn = 0.1f;      // радиан за шаг
+    float maxSpeed = 1.f;      // пикселей за шаг
+    float baseDrain = 0.05f;
+    float moveCost = 0.05f;
+    float maxEnergy = 200.f;
+
+    int maxFood = 100;
+    float foodEnergy = 30.f;
+    float foodSpawnRate = 1.f; // штук за шаг
+    float eatRadius = 12.f;
+
+    int rayCount = 5;
+    float fov = 2.094f;
+    float rayLength = 150.f;
+    float senseRadius = 6.f;
+
+    float reproduceEnergy = 150.f;
+    float offspringShare = 0.5f;
+    float mutationRate = 0.1f;
+    float mutationStrength = 0.2f;
+    float spawnDistance = 15.f;
+    int maxCreatures = 1000;
+
+    float lifespanSmoothing = 0.02f;
+};
+
+#endif //MAIN_WORLD_CONFIG_H

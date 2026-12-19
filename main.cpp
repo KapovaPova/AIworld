@@ -14,13 +14,14 @@ const double kMaxModeBudget = 0.016; // сколько секунд считае
 const unsigned long long kSampleSteps = 300; // точка графика раз в 5 секунд симуляции
 
 int main() {
-    World world(1280.f, 720.f);
+    WorldConfig config;
+    World world(config);
 
     std::mt19937 rng(123);
     std::uniform_real_distribution<float> distX(0.f, world.width());
     std::uniform_real_distribution<float> distY(0.f, world.height());
     for (int i = 0; i < 100; i++) {
-        world.spawn(distX(rng), distY(rng));
+        world.spawn(distX(rng), distY(rng), i % 2 == 0 ? Kind::Neural : Kind::Seeker);
     }
 
     Render render(static_cast<int>(world.width()), static_cast<int>(world.height()), "Evolution");

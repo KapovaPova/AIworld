@@ -9,6 +9,7 @@
 #include "creature.h"
 #include <random>
 #include "food.h"
+#include "world_config.h"
 
 struct WorldStats {
     int blueCount = 0;
@@ -20,53 +21,29 @@ struct WorldStats {
     unsigned long long deaths = 0;
     unsigned long long steps = 0;
 };
-
 class World {
-    float worldWidth, worldHeight;
-    float maxTurn;
-    float maxSpeed;
-    int maxFood;
-    float foodEnergy;
-    float eatRadius;
-    float baseDrain;
-    float moveCost;
-    float maxEnergy;
-    int rayCount;
-    float fov;
-    float rayLength;
-    float senseRadius;
-    float reproduceEnergy;
-    float offspringShare;
-    float mutationRate;
-    float mutationStrength;
-    float spawnDistance;
-    int maxCreatures;
-    float foodSpawnRate;
+    WorldConfig cfg;
     float foodAccumulator = 0.f;
-    float lifespanSmoothing;
     float lifespanAvg = 0.f;
     unsigned long long births = 0;
     unsigned long long deaths = 0;
     unsigned long long steps = 0;
-    std::mt19937 mutationRng{7};
     unsigned nextId = 1;
+    unsigned nextSeed = 1;
+    std::mt19937 mutationRng{7};
+    std::mt19937 foodRng{42};
     std::vector<Creature> creatureList;
     std::vector<Food> foodList;
-    std::mt19937 foodRng{42};
-    unsigned nextSeed = 1;
 
     void spawnFood();
     void growFood();
+    void moveCreature(Creature &c);
+    void eat(Creature &c);
+    void tryReproduce(Creature &c, std::vector<Creature> &newborns);
+    void removeDead();
 
 public:
-    World(float width, float height, float maxTurn = 0.1f, float maxSpeed = 1.f,
-          int maxFood = 100, float foodEnergy = 30.f, float eatRadius = 12.f,
-          float baseDrain = 0.05f, float moveCost = 0.05f, float maxEnergy = 200.f,
-          int rayCount = 5, float fov = 2.094f, float rayLength = 150.f, float senseRadius = 6.f,
-          float reproduceEnergy = 150.f, float offspringShare = 0.5f,
-          float mutationRate = 0.1f, float mutationStrength = 0.2f,
-          float spawnDistance = 15.f, int maxCreatures = 1000, float foodSpawnRate = 1.f,
-          float lifespanSmoothing = 0.02f);
+    explicit World(const WorldConfig &cfg);
 
     WorldStats stats() const;
 
@@ -80,7 +57,7 @@ public:
 
     void update();
 
-    void spawn(float x, float y);
+    void spawn(float x, float y, Kind kind);
 
     float width() const;
 
