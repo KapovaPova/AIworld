@@ -13,6 +13,7 @@ struct Input {
     bool slower = false;
     bool toggleMax = false;
     bool toggleRays = false;
+    bool dropPredators = false;
 };
 
 struct SimInfo {

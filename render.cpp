@@ -28,6 +28,7 @@ Input Render::pollInput() const {
     in.slower = IsKeyPressed(KEY_DOWN);
     in.toggleMax = IsKeyPressed(KEY_M);
     in.toggleRays = IsKeyPressed(KEY_R);
+    in.dropPredators = IsKeyPressed(KEY_P);
     return in;
 }
 
@@ -87,7 +88,7 @@ void Render::draw(const World &world, const SimInfo &info, const std::vector<flo
     DrawText(("Speed: " + mode).c_str(), 10, 10, 20, RAYWHITE);
     DrawText(("FPS: " + std::to_string(GetFPS())).c_str(), 10, 35, 20, RAYWHITE);
     DrawText(("Creatures: " + std::to_string(world.creatures().size())).c_str(), 10, 60, 20, RAYWHITE);
-    DrawText("Space: pause | Up/Down: speed | M: max | R: rays", 10, GetScreenHeight() - 26, 20, LIGHTGRAY);
+    DrawText("Space: pause | Up/Down: speed | M: max | R: rays | P: predators", 10, GetScreenHeight() - 26, 20, LIGHTGRAY);
 
     const WorldStats &s = info.stats;
     int px = GetScreenWidth() - 320;

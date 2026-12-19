@@ -15,13 +15,14 @@ const unsigned long long kSampleSteps = 300; // точка графика раз
 
 int main() {
     WorldConfig config;
+    config.predator.reproduceEnergy = 180.f;
     World world(config);
 
     std::mt19937 rng(123);
     std::uniform_real_distribution<float> distX(0.f, world.width());
     std::uniform_real_distribution<float> distY(0.f, world.height());
     for (int i = 0; i < 100; i++) {
-        world.spawn(distX(rng), distY(rng), i % 2 == 0 ? Kind::Herbivore : Kind::Predator);
+        world.spawn(distX(rng), distY(rng), Kind::Herbivore);
     }
 
     Render render(static_cast<int>(world.width()), static_cast<int>(world.height()), "Evolution");
@@ -42,6 +43,11 @@ int main() {
         if (in.togglePause) paused = !paused;
         if (in.toggleMax) maxMode = !maxMode;
         if (in.toggleRays) showRays = !showRays;
+        if (in.dropPredators) {
+            for (int i = 0; i < config.predatorDropCount; i++) {
+                world.spawn(distX(rng), distY(rng), Kind::Predator);
+            }
+        }
         if (in.faster && speedIdx < kSpeedCount - 1) speedIdx++;
         if (in.slower && speedIdx > 0) speedIdx--;
 

@@ -25,6 +25,7 @@ struct WorldConfig {
     float eatRadius = 12.f;
     float huntRadius = 12.f;
     float huntGain = 0.6f; // какую долю энергии жертвы получает хищник
+    int predatorDropCount = 30;
 
     int rayCount = 5;
     float fov = 2.094f;
