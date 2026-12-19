@@ -45,12 +45,19 @@ class World {
     std::vector<float> fertility;
 
     void spawnFood();
+
     void growFood();
+
     void moveCreature(Creature &c);
+
     void eat(Creature &c);
+
     void tryReproduce(Creature &c, std::vector<Creature> &newborns);
+
     void removeDead();
+
     const SpeciesConfig &species(Kind kind) const;
+
     void hunt(Creature &c);
 
 public:

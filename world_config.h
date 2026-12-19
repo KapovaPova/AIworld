@@ -21,7 +21,7 @@ struct WorldConfig {
     int zoneCols = 8;
     int zoneRows = 5;
 
-    float maxTurn = 0.1f;      // радиан за шаг
+    float maxTurn = 0.1f; // радиан за шаг
     float maxEnergy = 200.f;
 
     int maxFood = 200;

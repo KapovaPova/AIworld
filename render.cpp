@@ -34,7 +34,7 @@ Input Render::pollInput() const {
 }
 
 void drawLine(const std::vector<float> &data, size_t count, float maxValue, Color color,
-                     int x, int y, int w, int h) {
+              int x, int y, int w, int h) {
     size_t start = data.size() - count;
     float step = static_cast<float>(w) / static_cast<float>(count - 1);
     for (size_t i = 1; i < count; i++) {
@@ -45,7 +45,7 @@ void drawLine(const std::vector<float> &data, size_t count, float maxValue, Colo
 }
 
 void drawGraph(const std::vector<float> &a, const std::vector<float> &b,
-                      int x, int y, int w, int h) {
+               int x, int y, int w, int h) {
     DrawRectangle(x, y, w, h, Fade(BLACK, 0.4f));
     DrawRectangleLines(x, y, w, h, GRAY);
 
@@ -123,7 +123,8 @@ void Render::draw(const World &world, const SimInfo &info, const History &histor
     DrawText(("FPS: " + std::to_string(GetFPS())).c_str(), 10, 35, 20, RAYWHITE);
     DrawText(("Creatures: " + std::to_string(world.creatures().size())).c_str(), 10, 60, 20, RAYWHITE);
     DrawText(("Seed: " + std::to_string(world.seed())).c_str(), 10, 85, 20, RAYWHITE);
-    DrawText("Space: pause | Up/Down: speed | M: max | R: rays | P: predators", 10, GetScreenHeight() - 26, 20, LIGHTGRAY);
+    DrawText("Space: pause | Up/Down: speed | M: max | R: rays | P: predators", 10, GetScreenHeight() - 26, 20,
+             LIGHTGRAY);
 
     const WorldStats &s = info.stats;
     int px = GetScreenWidth() - 320;
