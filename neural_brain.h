@@ -5,25 +5,21 @@
 #ifndef MAIN_NEURAL_BRAIN_H
 #define MAIN_NEURAL_BRAIN_H
 
-#include <memory>
-#include <vector>
+#include <random>
 #include "brain.h"
 
 class NeuralBrain : public Brain {
     int inputCount;
     int hiddenCount;
     int outputCount;
+    // для каждого нейрона: веса входов, затем смещение; сначала скрытый слой, потом выходной
     std::vector<float> weights;
 
 public:
-    NeuralBrain(unsigned seed, int inputCount, int hiddenCount = 8, int outputCount = 2,
-                float initSigma = 0.5f);
+    NeuralBrain(int inputCount, int hiddenCount, int outputCount,
+                unsigned seed, float initRange = 1.f);
 
-    // входы: значения лучей, последний вход = энергия
-    // выходы: [0] = повернуть, [1] = двигаться вперёд, оба в -1..1
     std::vector<float> think(const std::vector<float> &inputs) override;
-
-    std::unique_ptr<Brain> clone() const override;
 };
 
 #endif //MAIN_NEURAL_BRAIN_H

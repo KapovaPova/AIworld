@@ -12,14 +12,11 @@
 World::World(float width, float height, float maxTurn, float maxSpeed,
              int maxFood, float foodEnergy, float eatRadius,
              float baseDrain, float moveCost, float maxEnergy,
-             int rayCount, float fov, float rayLength, float senseRadius,
-             float reproduceThreshold, float reproduceCost, float childEnergy, int maxCreatures)
+             int rayCount, float fov, float rayLength, float senseRadius)
     : worldWidth(width), worldHeight(height), maxTurn(maxTurn), maxSpeed(maxSpeed),
       maxFood(maxFood), foodEnergy(foodEnergy), eatRadius(eatRadius),
       baseDrain(baseDrain), moveCost(moveCost), maxEnergy(maxEnergy),
-      rayLength(rayLength), senseRadius(senseRadius),
-      reproduceThreshold(reproduceThreshold), reproduceCost(reproduceCost),
-      childEnergy(childEnergy), maxCreatures(maxCreatures) {
+      rayCount(rayCount), fov(fov), rayLength(rayLength), senseRadius(senseRadius) {
     refillFood();
 }
 
@@ -68,8 +65,6 @@ void World::refillFood() {
 }
 
 void World::update() {
-    std::vector<Creature> newborns;
-
     for (Creature &c: creatureList) {
         if (!c.brain) continue;
 
@@ -99,23 +94,9 @@ void World::update() {
         }
 
         c.energy = std::min(c.energy, maxEnergy);
-
-        if (c.energy >= reproduceThreshold &&
-            static_cast<int>(creatureList.size() + newborns.size()) < maxCreatures) {
-            Creature child;
-            child.x = c.x;
-            child.y = c.y;
-            child.angle = c.angle + 3.14159f;
-            child.energy = childEnergy;
-            child.id = nextId++;
-            child.brain = c.brain->clone();
-            c.energy -= reproduceCost;
-            newborns.push_back(std::move(child));
-        }
     }
 
     std::erase_if(creatureList, [](const Creature &c) { return c.energy <= 0.f; });
-    for (Creature &n: newborns) creatureList.push_back(std::move(n));
 
     refillFood();
 }
@@ -125,12 +106,10 @@ void World::spawn(float x, float y) {
     c.x = x;
     c.y = y;
     c.id = nextId++;
-    if (c.id % 3 == 0) {
+    if (c.id % 2 == 0) {
         c.brain = std::make_unique<SeekerBrain>();
-    } else if (c.id % 3 == 1) {
-        c.brain = std::make_unique<RandomBrain>(nextSeed++);
     } else {
-        c.brain = std::make_unique<NeuralBrain>(nextSeed++, rayCount + 1);
+        c.brain = std::make_unique<NeuralBrain>(rayCount + 1, 8, 2, nextSeed++);
     }
     creatureList.push_back(std::move(c));
 }
