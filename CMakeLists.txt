@@ -22,6 +22,8 @@ add_executable(main main.cpp
         random_brain.cpp
         food.h
         seeker_brain.cpp
-        seeker_brain.h)
+        seeker_brain.h
+        neural_brain.cpp
+        neural_brain.h)
 
 target_link_libraries(main PRIVATE raylib)

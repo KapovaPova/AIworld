@@ -7,6 +7,7 @@
 #include <cmath>
 #include "random_brain.h"
 #include "seeker_brain.h"
+#include "neural_brain.h"
 
 World::World(float width, float height, float maxTurn, float maxSpeed,
              int maxFood, float foodEnergy, float eatRadius,
@@ -105,10 +106,12 @@ void World::spawn(float x, float y) {
     c.x = x;
     c.y = y;
     c.id = nextId++;
-    if (c.id % 2 == 0) {
+    if (c.id % 3 == 0) {
         c.brain = std::make_unique<SeekerBrain>();
-    } else {
+    } else if (c.id % 3 == 1) {
         c.brain = std::make_unique<RandomBrain>(nextSeed++);
+    } else {
+        c.brain = std::make_unique<NeuralBrain>(nextSeed++, rayCount + 1);
     }
     creatureList.push_back(std::move(c));
 }

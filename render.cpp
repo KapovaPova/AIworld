@@ -35,7 +35,7 @@ void Render::draw(const World &world, const SimInfo &info) {
     ClearBackground(DARKGRAY);
 
     for (const Food &f: world.foods()) {
-        DrawCircle(static_cast<int>(f.x), static_cast<int>(f.y), 4.f, GREEN);
+        DrawCircle(static_cast<int>(f.x), static_cast<int>(f.y), 4.f, WHITE);
     }
 
     for (const Creature &c: world.creatures()) {
@@ -49,7 +49,7 @@ void Render::draw(const World &world, const SimInfo &info) {
                          static_cast<int>(c.y + std::sin(a) * world.rayLen()), col);
             }
         }
-        DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, (c.id % 2 == 0 ? ORANGE : SKYBLUE));
+        DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, (c.id % 3 == 0 ? BLUE : (c.id % 3 == 1 ? RED : GREEN)));
         DrawLine(static_cast<int>(c.x), static_cast<int>(c.y),
                  static_cast<int>(c.x + std::cos(c.angle) * 14.f),
                  static_cast<int>(c.y + std::sin(c.angle) * 14.f), WHITE);
