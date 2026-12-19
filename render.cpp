@@ -49,7 +49,7 @@ void Render::draw(const World &world, const SimInfo &info) {
                          static_cast<int>(c.y + std::sin(a) * world.rayLen()), col);
             }
         }
-        DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, SKYBLUE);
+        DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, (c.id % 2 == 0 ? ORANGE : SKYBLUE));
         DrawLine(static_cast<int>(c.x), static_cast<int>(c.y),
                  static_cast<int>(c.x + std::cos(c.angle) * 14.f),
                  static_cast<int>(c.y + std::sin(c.angle) * 14.f), WHITE);
