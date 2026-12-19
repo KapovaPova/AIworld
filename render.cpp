@@ -35,7 +35,7 @@ void Render::draw(const World &world, const SimInfo &info) {
     ClearBackground(DARKGRAY);
 
     for (const Food &f: world.foods()) {
-        DrawCircle(static_cast<int>(f.x), static_cast<int>(f.y), 4.f, WHITE);
+        DrawCircle(static_cast<int>(f.x), static_cast<int>(f.y), 4.f, GREEN);
     }
 
     for (const Creature &c: world.creatures()) {
@@ -49,7 +49,7 @@ void Render::draw(const World &world, const SimInfo &info) {
                          static_cast<int>(c.y + std::sin(a) * world.rayLen()), col);
             }
         }
-        DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, (c.id % 3 == 0 ? BLUE : (c.id % 3 == 1 ? RED : GREEN)));
+        DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, (c.kind == 1 ? ORANGE : SKYBLUE));
         DrawLine(static_cast<int>(c.x), static_cast<int>(c.y),
                  static_cast<int>(c.x + std::cos(c.angle) * 14.f),
                  static_cast<int>(c.y + std::sin(c.angle) * 14.f), WHITE);
@@ -69,6 +69,7 @@ void Render::draw(const World &world, const SimInfo &info) {
         std::string text = "Creature " + std::to_string(c.id) + ": " + std::to_string(static_cast<int>(c.energy));
         DrawText(text.c_str(), 10, 90 + line * 20, 10, LIGHTGRAY);
         line++;
+        if (line == 30) break;
     }
 
     DrawText("Space: pause | Up/Down: speed | M: max | R: rays", 10, GetScreenHeight() - 26, 20, LIGHTGRAY);

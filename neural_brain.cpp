@@ -34,3 +34,15 @@ std::vector<float> NeuralBrain::think(const std::vector<float> &inputs) {
     }
     return out;
 }
+
+std::unique_ptr<Brain> NeuralBrain::clone() const {
+    return std::make_unique<NeuralBrain>(*this);
+}
+
+void NeuralBrain::mutate(std::mt19937 &rng, float rate, float strength) {
+    std::uniform_real_distribution<float> chance(0.f, 1.f);
+    std::normal_distribution<float> noise(0.f, strength);
+    for (float &w: weights) {
+        if (chance(rng) < rate) w += noise(rng);
+    }
+}

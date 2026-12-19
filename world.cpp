@@ -12,12 +12,33 @@
 World::World(float width, float height, float maxTurn, float maxSpeed,
              int maxFood, float foodEnergy, float eatRadius,
              float baseDrain, float moveCost, float maxEnergy,
-             int rayCount, float fov, float rayLength, float senseRadius)
+             int rayCount, float fov, float rayLength, float senseRadius,
+             float reproduceEnergy, float offspringShare,
+             float mutationRate, float mutationStrength,
+             float spawnDistance, int maxCreatures, float foodSpawnRate)
     : worldWidth(width), worldHeight(height), maxTurn(maxTurn), maxSpeed(maxSpeed),
       maxFood(maxFood), foodEnergy(foodEnergy), eatRadius(eatRadius),
       baseDrain(baseDrain), moveCost(moveCost), maxEnergy(maxEnergy),
-      rayCount(rayCount), fov(fov), rayLength(rayLength), senseRadius(senseRadius) {
+      rayCount(rayCount), fov(fov), rayLength(rayLength), senseRadius(senseRadius),
+      reproduceEnergy(reproduceEnergy), offspringShare(offspringShare),
+      mutationRate(mutationRate), mutationStrength(mutationStrength),
+      spawnDistance(spawnDistance), maxCreatures(maxCreatures), foodSpawnRate(foodSpawnRate) {
     refillFood();
+}
+
+void World::growFood() {
+    foodAccumulator += foodSpawnRate;
+    std::uniform_real_distribution<float> distX(0.f, worldWidth);
+    std::uniform_real_distribution<float> distY(0.f, worldHeight);
+    while (foodAccumulator >= 1.f) {
+        foodAccumulator -= 1.f;
+        if (static_cast<int>(foodList.size()) >= maxFood) continue;
+        Food f;
+        f.x = distX(foodRng);
+        f.y = distY(foodRng);
+        f.energy = foodEnergy;
+        foodList.push_back(f);
+    }
 }
 
 float World::rayAngle(const Creature &c, int i) const {
@@ -65,6 +86,9 @@ void World::refillFood() {
 }
 
 void World::update() {
+    std::vector<Creature> newborns;
+    std::uniform_real_distribution<float> angleDist(0.f, 6.2832f);
+
     for (Creature &c: creatureList) {
         if (!c.brain) continue;
 
@@ -94,11 +118,31 @@ void World::update() {
         }
 
         c.energy = std::min(c.energy, maxEnergy);
+
+        if (c.energy >= reproduceEnergy &&
+            static_cast<int>(creatureList.size() + newborns.size()) < maxCreatures) {
+            std::unique_ptr<Brain> childBrain = c.brain->clone();
+            if (childBrain) {
+                childBrain->mutate(mutationRng, mutationRate, mutationStrength);
+                float a = angleDist(mutationRng);
+                Creature child;
+                child.x = std::clamp(c.x + std::cos(a) * spawnDistance, 0.f, worldWidth);
+                child.y = std::clamp(c.y + std::sin(a) * spawnDistance, 0.f, worldHeight);
+                child.angle = angleDist(mutationRng);
+                child.energy = c.energy * offspringShare;
+                child.id = nextId++;
+                child.kind = c.kind;
+                child.brain = std::move(childBrain);
+                c.energy -= child.energy;
+                newborns.push_back(std::move(child));
+            }
+        }
     }
 
     std::erase_if(creatureList, [](const Creature &c) { return c.energy <= 0.f; });
+    for (Creature &child: newborns) creatureList.push_back(std::move(child));
 
-    refillFood();
+    growFood();
 }
 
 void World::spawn(float x, float y) {
@@ -107,8 +151,10 @@ void World::spawn(float x, float y) {
     c.y = y;
     c.id = nextId++;
     if (c.id % 2 == 0) {
+        c.kind = 1;
         c.brain = std::make_unique<SeekerBrain>();
     } else {
+        c.kind = 0;
         c.brain = std::make_unique<NeuralBrain>(rayCount + 1, 8, 2, nextSeed++);
     }
     creatureList.push_back(std::move(c));

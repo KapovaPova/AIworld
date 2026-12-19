@@ -24,10 +24,15 @@ class World {
     float fov;
     float rayLength;
     float senseRadius;
-    float reproduceThreshold;
-    float reproduceCost;
-    float childEnergy;
+    float reproduceEnergy;
+    float offspringShare;
+    float mutationRate;
+    float mutationStrength;
+    float spawnDistance;
     int maxCreatures;
+    float foodSpawnRate;
+    float foodAccumulator = 0.f;
+    std::mt19937 mutationRng{7};
     unsigned nextId = 1;
     std::vector<Creature> creatureList;
     std::vector<Food> foodList;
@@ -35,14 +40,16 @@ class World {
     unsigned nextSeed = 1;
 
     void refillFood();
+    void growFood();
 
 public:
     World(float width, float height, float maxTurn = 0.1f, float maxSpeed = 1.f,
-          int maxFood = 50, float foodEnergy = 30.f, float eatRadius = 12.f,
+          int maxFood = 100, float foodEnergy = 30.f, float eatRadius = 12.f,
           float baseDrain = 0.05f, float moveCost = 0.05f, float maxEnergy = 200.f,
-          int rayCount = 10, float fov = 2.094f, float rayLength = 150.f, float senseRadius = 10.f,
-          float reproduceThreshold = 150.f, float reproduceCost = 60.f, float childEnergy = 50.f,
-          int maxCreatures = 200);
+          int rayCount = 5, float fov = 2.094f, float rayLength = 150.f, float senseRadius = 6.f,
+          float reproduceEnergy = 150.f, float offspringShare = 0.5f,
+          float mutationRate = 0.1f, float mutationStrength = 0.2f,
+          float spawnDistance = 15.f, int maxCreatures = 1000, float foodSpawnRate = 1.f);
 
     float rayAngle(const Creature &c, int i) const;
 

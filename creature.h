@@ -13,6 +13,7 @@ struct Creature {
     float angle = 0.f;
     float energy = 100.f;
     unsigned id = 0;
+    int kind = 0;
     std::unique_ptr<Brain> brain;
 };
 

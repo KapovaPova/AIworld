@@ -1,5 +1,6 @@
 #include <chrono>
 #include "world.h"
+#include <random>
 #include "render.h"
 
 using Clock = std::chrono::steady_clock;
@@ -12,8 +13,12 @@ const double kMaxModeBudget = 0.016; // сколько секунд считае
 
 int main() {
     World world(1280.f, 720.f);
-    for (int i = 0; i < 30; i++) {
-        world.spawn(100.f + i * 50.f, 360.f);
+
+    std::mt19937 rng(123);
+    std::uniform_real_distribution distX(0.f, 1280.f);
+    std::uniform_real_distribution distY(0.f, 720.f);
+    for (int i = 0; i < 100; i++) {
+        world.spawn(distX(rng), distY(rng));
     }
 
     Render render(1280, 720, "Evolution");
