@@ -6,6 +6,9 @@ using Clock = std::chrono::steady_clock;
 
 const double kStep = 1.0 / 60.0;
 const int kMaxStepsPerFrame = 5;
+const int kSpeeds[] = {1, 2, 4, 8, 16};
+const int kSpeedCount = 5;
+const double kMaxModeBudget = 0.016; // сколько секунд считаем между кадрами в режиме "максимум"
 
 int main() {
     World world(1280.f, 720.f);
@@ -13,23 +16,50 @@ int main() {
 
     Render render(1280, 720, "Evolution");
 
+    bool paused = false;
+    bool maxMode = false;
+    int speedIdx = 0;
+
     auto prev = Clock::now();
     double accumulator = 0.0;
 
     while (!render.shouldClose()) {
+        Input in = render.pollInput();
+        if (in.togglePause) paused = !paused;
+        if (in.toggleMax) maxMode = !maxMode;
+        if (in.faster && speedIdx < kSpeedCount - 1) speedIdx++;
+        if (in.slower && speedIdx > 0) speedIdx--;
+
         auto now = Clock::now();
-        accumulator += std::chrono::duration<double>(now - prev).count();
+        double dt = std::chrono::duration<double>(now - prev).count();
         prev = now;
 
-        int steps = 0;
-        while (accumulator >= kStep && steps < kMaxStepsPerFrame) {
-            world.update();
-            accumulator -= kStep;
-            ++steps;
-        }
-        if (accumulator >= kStep) accumulator = 0.0;
+        if (maxMode) {
+            accumulator = 0.0;
+            if (!paused) {
+                while (std::chrono::duration<double>(Clock::now() - now).count() < kMaxModeBudget) {
+                    world.update();
+                }
+            }
+        } else if (!paused) {
+            int speed = kSpeeds[speedIdx];
+            accumulator += dt * speed;
 
-        render.draw(world);
+            int maxSteps = kMaxStepsPerFrame * speed;
+            int steps = 0;
+            while (accumulator >= kStep && steps < maxSteps) {
+                world.update();
+                accumulator -= kStep;
+                steps++;
+            }
+            if (accumulator >= kStep) accumulator = 0.0;
+        }
+
+        SimInfo info;
+        info.paused = paused;
+        info.maxMode = maxMode;
+        info.speed = kSpeeds[speedIdx];
+        render.draw(world, info);
     }
     return 0;
 }

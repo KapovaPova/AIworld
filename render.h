@@ -7,6 +7,19 @@
 
 #include "world.h"
 
+struct Input {
+    bool togglePause = false;
+    bool faster = false;
+    bool slower = false;
+    bool toggleMax = false;
+};
+
+struct SimInfo {
+    bool paused = false;
+    bool maxMode = false;
+    int speed = 1;
+};
+
 class Render {
 public:
     Render(int width, int height, const char *title);
@@ -15,7 +28,9 @@ public:
 
     bool shouldClose() const;
 
-    void draw(const World &world);
+    Input pollInput() const;
+
+    void draw(const World &world, const SimInfo &info);
 };
 
 #endif //MAIN_RENDER_H

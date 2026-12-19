@@ -15,11 +15,29 @@ Render::~Render() { CloseWindow(); }
 
 bool Render::shouldClose() const { return WindowShouldClose(); }
 
-void Render::draw(const World &world) {
+Input Render::pollInput() const {
+    Input in;
+    in.togglePause = IsKeyPressed(KEY_SPACE);
+    in.faster = IsKeyPressed(KEY_UP);
+    in.slower = IsKeyPressed(KEY_DOWN);
+    in.toggleMax = IsKeyPressed(KEY_M);
+    return in;
+}
+
+void Render::draw(const World &world, const SimInfo &info) {
     BeginDrawing();
     ClearBackground(DARKGRAY);
     for (const Creature &c: world.creatures()) {
-        DrawCircle((int) c.x, (int) c.y, 8.f, SKYBLUE);
+        DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, SKYBLUE);
     }
+
+    std::string mode;
+    if (info.paused) mode = "PAUSED";
+    else if (info.maxMode) mode = "MAX";
+    else mode = "x" + std::to_string(info.speed);
+
+    DrawText(("Speed: " + mode).c_str(), 10, 10, 20, RAYWHITE);
+    DrawText(("FPS: " + std::to_string(GetFPS())).c_str(), 10, 35, 20, RAYWHITE);
+    DrawText("Space: pause | Up/Down: speed | M: max", 10, 60, 16, LIGHTGRAY);
     EndDrawing();
 }
