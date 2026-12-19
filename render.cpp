@@ -7,7 +7,8 @@
 
 Render::Render(int width, int height, const char *title) {
     InitWindow(width, height, title);
-    SetTargetFPS(60);
+    int hz = GetMonitorRefreshRate(GetCurrentMonitor());
+    SetTargetFPS(hz > 0 ? hz : 60);
 }
 
 Render::~Render() { CloseWindow(); }
