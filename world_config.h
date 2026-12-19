@@ -23,6 +23,8 @@ struct WorldConfig {
     float foodEnergy = 30.f;
     float foodSpawnRate = 1.f; // штук за шаг
     float eatRadius = 12.f;
+    float huntRadius = 12.f;
+    float huntGain = 0.6f; // какую долю энергии жертвы получает хищник
 
     int rayCount = 5;
     float fov = 2.094f;

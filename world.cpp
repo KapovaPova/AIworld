@@ -100,15 +100,30 @@ float World::rayLen() const {
     return cfg.rayLength;
 }
 
+void World::hunt(Creature &c) {
+    float r2 = cfg.huntRadius * cfg.huntRadius;
+    for (Creature &other: creatureList) {
+        if (other.kind != Kind::Herbivore || other.energy <= 0.f) continue;
+        float dx = other.x - c.x;
+        float dy = other.y - c.y;
+        if (dx * dx + dy * dy > r2) continue;
+        c.energy += other.energy * cfg.huntGain;
+        other.energy = 0.f;
+        break;
+    }
+    c.energy = std::min(c.energy, cfg.maxEnergy);
+}
+
 void World::update() {
     steps++;
     std::vector<Creature> newborns;
 
     for (Creature &c: creatureList) {
-        if (!c.brain) continue;
+        if (!c.brain || c.energy <= 0.f) continue;
         c.age++;
         moveCreature(c);
-        eat(c);
+        if (c.kind == Kind::Predator) hunt(c);
+        else eat(c);
         tryReproduce(c, newborns);
     }
 

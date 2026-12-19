@@ -43,6 +43,7 @@ class World {
     void tryReproduce(Creature &c, std::vector<Creature> &newborns);
     void removeDead();
     const SpeciesConfig &species(Kind kind) const;
+    void hunt(Creature &c);
 
 public:
     explicit World(const WorldConfig &cfg);
