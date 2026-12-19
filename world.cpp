@@ -7,8 +7,23 @@
 #include <cmath>
 #include "random_brain.h"
 
-World::World(float width, float height, float maxTurn, float maxSpeed)
-    : worldWidth(width), worldHeight(height), maxTurn(maxTurn), maxSpeed(maxSpeed) {
+World::World(float width, float height, float maxTurn, float maxSpeed,
+             int maxFood, float foodEnergy, float eatRadius)
+    : worldWidth(width), worldHeight(height), maxTurn(maxTurn), maxSpeed(maxSpeed),
+      maxFood(maxFood), foodEnergy(foodEnergy), eatRadius(eatRadius) {
+    refillFood();
+}
+
+void World::refillFood() {
+    std::uniform_real_distribution<float> distX(0.f, worldWidth);
+    std::uniform_real_distribution<float> distY(0.f, worldHeight);
+    while (static_cast<int>(foodList.size()) < maxFood) {
+        Food f;
+        f.x = distX(foodRng);
+        f.y = distY(foodRng);
+        f.energy = foodEnergy;
+        foodList.push_back(f);
+    }
 }
 
 void World::update() {
@@ -25,7 +40,21 @@ void World::update() {
 
         c.x = std::clamp(c.x, 0.f, worldWidth);
         c.y = std::clamp(c.y, 0.f, worldHeight);
+
+        for (size_t i = 0; i < foodList.size();) {
+            float dx = foodList[i].x - c.x;
+            float dy = foodList[i].y - c.y;
+            if (dx * dx + dy * dy <= eatRadius * eatRadius) {
+                c.energy += foodList[i].energy;
+                foodList[i] = foodList.back();
+                foodList.pop_back();
+            } else {
+                i++;
+            }
+        }
     }
+
+    refillFood();
 }
 
 void World::spawn(float x, float y) {
@@ -46,4 +75,8 @@ float World::height() const {
 
 const std::vector<Creature> &World::creatures() const {
     return creatureList;
+}
+
+const std::vector<Food> &World::foods() const {
+    return foodList;
 }

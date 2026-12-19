@@ -32,6 +32,11 @@ Input Render::pollInput() const {
 void Render::draw(const World &world, const SimInfo &info) {
     BeginDrawing();
     ClearBackground(DARKGRAY);
+
+    for (const Food &f: world.foods()) {
+        DrawCircle(static_cast<int>(f.x), static_cast<int>(f.y), 4.f, GREEN);
+    }
+
     for (const Creature &c: world.creatures()) {
         DrawCircle(static_cast<int>(c.x), static_cast<int>(c.y), 8.f, SKYBLUE);
         DrawLine(static_cast<int>(c.x), static_cast<int>(c.y),
@@ -46,6 +51,10 @@ void Render::draw(const World &world, const SimInfo &info) {
 
     DrawText(("Speed: " + mode).c_str(), 10, 10, 20, RAYWHITE);
     DrawText(("FPS: " + std::to_string(GetFPS())).c_str(), 10, 35, 20, RAYWHITE);
-    DrawText("Space: pause | Up/Down: speed | M: max", 10, 60, 16, LIGHTGRAY);
+    if (!world.creatures().empty())
+        DrawText(("Energy: " + std::to_string(static_cast<int>(world.creatures()[0].energy))).c_str(),
+                 10, 60, 20, RAYWHITE);
+    else DrawText("Energy: ", 10, 60, 20, RAYWHITE);
+    DrawText("Space: pause | Up/Down: speed | M: max", 10, 85, 20, LIGHTGRAY);
     EndDrawing();
 }
