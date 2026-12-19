@@ -28,6 +28,7 @@ struct WorldConfig {
     float fov = 2.094f;
     float rayLength = 150.f;
     float senseRadius = 6.f;
+    float creatureRadius = 8.f; // луч "видит" существо, если проходит в этом радиусе от центра
 
     float offspringShare = 0.5f;
     float mutationRate = 0.1f;

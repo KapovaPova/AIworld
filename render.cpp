@@ -63,7 +63,11 @@ void Render::draw(const World &world, const SimInfo &info, const std::vector<flo
             std::vector<float> values = world.sense(c);
             for (int i = 0; i < world.numRays(); i++) {
                 float a = world.rayAngle(c, i);
-                Color col = values[i] > 0.f ? YELLOW : Fade(WHITE, 0.2f);
+                int n = world.numRays();
+                Color col = Fade(WHITE, 0.2f);
+                if (values[i] > 0.f) col = GREEN;
+                if (values[n + i] > 0.f) col = SKYBLUE;
+                if (values[2 * n + i] > 0.f) col = RED;
                 DrawLine(static_cast<int>(c.x), static_cast<int>(c.y),
                          static_cast<int>(c.x + std::cos(a) * world.rayLen()),
                          static_cast<int>(c.y + std::sin(a) * world.rayLen()), col);

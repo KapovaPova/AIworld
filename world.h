@@ -25,6 +25,7 @@ class World {
     WorldConfig cfg;
     float foodAccumulator = 0.f;
     float lifespanAvg = 0.f;
+    const int kChannels = 3; // еда, травоядные, хищники
     unsigned long long births = 0;
     unsigned long long deaths = 0;
     unsigned long long steps = 0;

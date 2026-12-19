@@ -56,10 +56,14 @@ float World::rayAngle(const Creature &c, int i) const {
 }
 
 std::vector<float> World::sense(const Creature &c) const {
-    std::vector<float> inputs(cfg.rayCount + 1, 0.f);
-    for (int i = 0; i < cfg.rayCount; i++) {
+    int n = cfg.rayCount;
+    std::vector<float> inputs(kChannels * n + 1, 0.f);
+    float reach2 = cfg.rayLength * cfg.rayLength;
+
+    for (int i = 0; i < n; i++) {
         float dirX = std::cos(rayAngle(c, i));
         float dirY = std::sin(rayAngle(c, i));
+
         for (const Food &f: foodList) {
             float vx = f.x - c.x;
             float vy = f.y - c.y;
@@ -69,8 +73,22 @@ std::vector<float> World::sense(const Creature &c) const {
             if (across > cfg.senseRadius) continue;
             inputs[i] = std::max(inputs[i], 1.f - along / cfg.rayLength);
         }
+
+        for (const Creature &other: creatureList) {
+            if (&other == &c) continue;
+            float vx = other.x - c.x;
+            float vy = other.y - c.y;
+            if (vx * vx + vy * vy > reach2) continue;
+            float along = vx * dirX + vy * dirY;
+            if (along < 0.f) continue;
+            float across = std::abs(vx * dirY - vy * dirX);
+            if (across > cfg.creatureRadius) continue;
+            int channel = other.kind == Kind::Predator ? 2 : 1;
+            float value = 1.f - along / cfg.rayLength;
+            inputs[channel * n + i] = std::max(inputs[channel * n + i], value);
+        }
     }
-    inputs[cfg.rayCount] = c.energy / cfg.maxEnergy;
+    inputs[kChannels * n] = c.energy / cfg.maxEnergy;
     return inputs;
 }
 
@@ -173,7 +191,7 @@ void World::spawn(float x, float y, Kind kind) {
     c.y = y;
     c.id = nextId++;
     c.kind = kind;
-    c.brain = std::make_unique<NeuralBrain>(cfg.rayCount + 1, 8, 2, nextSeed++);
+    c.brain = std::make_unique<NeuralBrain>(kChannels * cfg.rayCount + 1, 8, 2, nextSeed++);
     creatureList.push_back(std::move(c));
 }
 
