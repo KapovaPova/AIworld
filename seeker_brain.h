@@ -5,6 +5,7 @@
 #ifndef MAIN_SEEKER_BRAIN_H
 #define MAIN_SEEKER_BRAIN_H
 
+#include <memory>
 #include "brain.h"
 
 class SeekerBrain : public Brain {
@@ -17,6 +18,8 @@ public:
     // входы: значения лучей, последний вход = энергия
     // выходы: [0] = повернуть, [1] = двигаться вперёд
     std::vector<float> think(const std::vector<float> &inputs) override;
+
+    std::unique_ptr<Brain> clone() const override;
 };
 
 #endif //MAIN_SEEKER_BRAIN_H

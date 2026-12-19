@@ -5,6 +5,7 @@
 #ifndef MAIN_NEURAL_BRAIN_H
 #define MAIN_NEURAL_BRAIN_H
 
+#include <memory>
 #include <vector>
 #include "brain.h"
 
@@ -21,6 +22,8 @@ public:
     // входы: значения лучей, последний вход = энергия
     // выходы: [0] = повернуть, [1] = двигаться вперёд, оба в -1..1
     std::vector<float> think(const std::vector<float> &inputs) override;
+
+    std::unique_ptr<Brain> clone() const override;
 };
 
 #endif //MAIN_NEURAL_BRAIN_H

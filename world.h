@@ -24,6 +24,10 @@ class World {
     float fov;
     float rayLength;
     float senseRadius;
+    float reproduceThreshold;
+    float reproduceCost;
+    float childEnergy;
+    int maxCreatures;
     unsigned nextId = 1;
     std::vector<Creature> creatureList;
     std::vector<Food> foodList;
@@ -36,7 +40,9 @@ public:
     World(float width, float height, float maxTurn = 0.1f, float maxSpeed = 1.f,
           int maxFood = 50, float foodEnergy = 30.f, float eatRadius = 12.f,
           float baseDrain = 0.05f, float moveCost = 0.05f, float maxEnergy = 200.f,
-          int rayCount = 10, float fov = 2.094f, float rayLength = 150.f, float senseRadius = 10.f);
+          int rayCount = 10, float fov = 2.094f, float rayLength = 150.f, float senseRadius = 10.f,
+          float reproduceThreshold = 150.f, float reproduceCost = 60.f, float childEnergy = 50.f,
+          int maxCreatures = 200);
 
     float rayAngle(const Creature &c, int i) const;
 

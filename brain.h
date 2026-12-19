@@ -6,6 +6,7 @@
 #define MAIN_BRAIN_H
 
 #include <vector>
+#include <vector>
 
 class Brain {
 public:
@@ -13,6 +14,8 @@ public:
 
     // входы (что существо чувствует) -> выходы (что решило сделать)
     virtual std::vector<float> think(const std::vector<float> &inputs) = 0;
+
+    virtual std::unique_ptr<Brain> clone() const = 0;
 };
 
 #endif //MAIN_BRAIN_H

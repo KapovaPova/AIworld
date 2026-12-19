@@ -5,6 +5,7 @@
 #ifndef MAIN_RANDOM_BRAIN_H
 #define MAIN_RANDOM_BRAIN_H
 
+#include <memory>
 #include <random>
 #include "brain.h"
 
@@ -17,6 +18,8 @@ public:
 
     // выходы: [0] = повернуть, [1] = двигаться вперёд
     std::vector<float> think(const std::vector<float> &inputs) override;
+
+    std::unique_ptr<Brain> clone() const override;
 };
 
 #endif //MAIN_RANDOM_BRAIN_H

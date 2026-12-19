@@ -38,3 +38,7 @@ std::vector<float> NeuralBrain::think(const std::vector<float> &inputs) {
     }
     return outputs;
 }
+
+std::unique_ptr<Brain> NeuralBrain::clone() const {
+    return std::make_unique<NeuralBrain>(*this);
+}

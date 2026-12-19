@@ -28,3 +28,7 @@ std::vector<float> SeekerBrain::think(const std::vector<float> &inputs) {
     float turn = center > 0.f ? (best - center) / center : 0.f;
     return {std::clamp(turn, -1.f, 1.f), 1.f};
 }
+
+std::unique_ptr<Brain> SeekerBrain::clone() const {
+    return std::make_unique<SeekerBrain>(*this);
+}
