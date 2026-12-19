@@ -16,6 +16,13 @@ struct Input {
     bool dropPredators = false;
 };
 
+struct History {
+    std::vector<float> herbivoreCount;
+    std::vector<float> predatorCount;
+    std::vector<float> herbivoreLifespan;
+    std::vector<float> predatorLifespan;
+};
+
 struct SimInfo {
     bool paused = false;
     bool maxMode = false;
@@ -34,7 +41,7 @@ public:
 
     Input pollInput() const;
 
-    void draw(const World &world, const SimInfo &info, const std::vector<float> &history);
+    void draw(const World &world, const SimInfo &info, const History &history);
 };
 
 #endif //MAIN_RENDER_H

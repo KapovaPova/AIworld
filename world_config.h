@@ -13,13 +13,18 @@ struct SpeciesConfig {
 };
 
 struct WorldConfig {
+    unsigned seed = 0; // 0 = случайный при каждом запуске
+
     float width = 1280.f;
     float height = 720.f;
+
+    int zoneCols = 8;
+    int zoneRows = 5;
 
     float maxTurn = 0.1f;      // радиан за шаг
     float maxEnergy = 200.f;
 
-    int maxFood = 100;
+    int maxFood = 200;
     float foodEnergy = 30.f;
     float foodSpawnRate = 1.f; // штук за шаг
     float eatRadius = 12.f;

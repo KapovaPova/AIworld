@@ -7,8 +7,24 @@
 #include <cmath>
 #include "neural_brain.h"
 
-World::World(const WorldConfig &cfg) : cfg(cfg) {
+World::World(const WorldConfig &cfg)
+    : cfg(cfg), usedSeed(cfg.seed != 0 ? cfg.seed : std::random_device{}()) {
+    std::mt19937 seeder(usedSeed);
+    mutationRng.seed(seeder());
+    foodRng.seed(seeder());
+    brainRng.seed(seeder());
+
+    std::uniform_real_distribution<float> dist(0.f, 1.f);
+    fertility.resize(cfg.zoneCols * cfg.zoneRows);
+    for (float &f: fertility) {
+        float r = dist(foodRng);
+        f = 0.02f + r * r;
+    }
     while (static_cast<int>(foodList.size()) < cfg.maxFood) spawnFood();
+}
+
+unsigned World::seed() const {
+    return usedSeed;
 }
 
 const SpeciesConfig &World::species(Kind kind) const {
@@ -16,13 +32,31 @@ const SpeciesConfig &World::species(Kind kind) const {
 }
 
 void World::spawnFood() {
-    std::uniform_real_distribution<float> distX(0.f, cfg.width);
-    std::uniform_real_distribution<float> distY(0.f, cfg.height);
+    std::discrete_distribution<int> pick(fertility.begin(), fertility.end());
+    int cell = pick(foodRng);
+    int col = cell % cfg.zoneCols;
+    int row = cell / cfg.zoneCols;
+    float cellW = cfg.width / static_cast<float>(cfg.zoneCols);
+    float cellH = cfg.height / static_cast<float>(cfg.zoneRows);
+
+    std::uniform_real_distribution<float> dist(0.f, 1.f);
     Food f;
-    f.x = distX(foodRng);
-    f.y = distY(foodRng);
+    f.x = (static_cast<float>(col) + dist(foodRng)) * cellW;
+    f.y = (static_cast<float>(row) + dist(foodRng)) * cellH;
     f.energy = cfg.foodEnergy;
     foodList.push_back(f);
+}
+
+const std::vector<float> &World::zones() const {
+    return fertility;
+}
+
+int World::zoneCols() const {
+    return cfg.zoneCols;
+}
+
+int World::zoneRows() const {
+    return cfg.zoneRows;
 }
 
 void World::growFood() {
@@ -35,17 +69,20 @@ void World::growFood() {
 
 WorldStats World::stats() const {
     WorldStats s;
-    float energySum = 0.f;
+    float energySum[2] = {0.f, 0.f};
     for (const Creature &c: creatureList) {
-        if (c.kind == Kind::Predator) s.predatorCount++;
-        else s.herbivoreCount++;
-        energySum += c.energy;
-        s.maxGeneration = std::max(s.maxGeneration, c.generation);
+        SpeciesStats &sp = c.kind == Kind::Predator ? s.predator : s.herbivore;
+        sp.count++;
+        energySum[static_cast<int>(c.kind)] += c.energy;
+        sp.maxGeneration = std::max(sp.maxGeneration, c.generation);
     }
-    if (!creatureList.empty()) s.avgEnergy = energySum / static_cast<float>(creatureList.size());
-    s.avgLifespan = lifespanAvg;
-    s.births = births;
-    s.deaths = deaths;
+    SpeciesStats *all[2] = {&s.herbivore, &s.predator};
+    for (int k = 0; k < 2; k++) {
+        if (all[k]->count > 0) all[k]->avgEnergy = energySum[k] / static_cast<float>(all[k]->count);
+        all[k]->avgLifespan = lifespanAvg[k];
+        all[k]->births = births[k];
+        all[k]->deaths = deaths[k];
+    }
     s.steps = steps;
     return s;
 }
@@ -183,19 +220,18 @@ void World::tryReproduce(Creature &c, std::vector<Creature> &newborns) {
     child.generation = c.generation + 1;
     child.brain = std::move(childBrain);
     c.energy -= child.energy;
-    births++;
+    births[static_cast<int>(c.kind)]++;
     newborns.push_back(std::move(child));
 }
 
 void World::removeDead() {
     for (const Creature &c: creatureList) {
         if (c.energy > 0.f) continue;
-        deaths++;
-        if (c.kind == Kind::Herbivore) {
-            float age = static_cast<float>(c.age);
-            if (lifespanAvg <= 0.f) lifespanAvg = age;
-            else lifespanAvg += cfg.lifespanSmoothing * (age - lifespanAvg);
-        }
+        int k = static_cast<int>(c.kind);
+        deaths[k]++;
+        float age = static_cast<float>(c.age);
+        if (lifespanAvg[k] <= 0.f) lifespanAvg[k] = age;
+        else lifespanAvg[k] += cfg.lifespanSmoothing * (age - lifespanAvg[k]);
     }
     std::erase_if(creatureList, [](const Creature &c) { return c.energy <= 0.f; });
 }
@@ -206,7 +242,7 @@ void World::spawn(float x, float y, Kind kind) {
     c.y = y;
     c.id = nextId++;
     c.kind = kind;
-    c.brain = std::make_unique<NeuralBrain>(kChannels * cfg.rayCount + 1, 8, 2, nextSeed++);
+    c.brain = std::make_unique<NeuralBrain>(kChannels * cfg.rayCount + 1, 8, 2, brainRng());
     creatureList.push_back(std::move(c));
 }
 

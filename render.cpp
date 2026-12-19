@@ -6,6 +6,7 @@
 #include "raylib.h"
 #include <cmath>
 #include <algorithm>
+#include <string>
 
 Render::Render(int width, int height, const char *title) {
     InitWindow(width, height, title);
@@ -32,28 +33,61 @@ Input Render::pollInput() const {
     return in;
 }
 
-static void drawGraph(const std::vector<float> &history, int x, int y, int w, int h) {
-    DrawRectangle(x, y, w, h, Fade(BLACK, 0.4f));
-    DrawRectangleLines(x, y, w, h, GRAY);
-    if (history.size() < 2) return;
-
-    size_t count = std::min(history.size(), static_cast<size_t>(w));
-    size_t start = history.size() - count;
-    float maxValue = 1.f;
-    for (size_t i = start; i < history.size(); i++) maxValue = std::max(maxValue, history[i]);
-
+void drawLine(const std::vector<float> &data, size_t count, float maxValue, Color color,
+                     int x, int y, int w, int h) {
+    size_t start = data.size() - count;
     float step = static_cast<float>(w) / static_cast<float>(count - 1);
     for (size_t i = 1; i < count; i++) {
-        float v0 = history[start + i - 1] / maxValue;
-        float v1 = history[start + i] / maxValue;
-        DrawLineV({x + (i - 1) * step, y + h - v0 * h}, {x + i * step, y + h - v1 * h}, GREEN);
+        float v0 = data[start + i - 1] / maxValue;
+        float v1 = data[start + i] / maxValue;
+        DrawLineV({x + (i - 1) * step, y + h - v0 * h}, {x + i * step, y + h - v1 * h}, color);
     }
-    DrawText(std::to_string(static_cast<int>(maxValue)).c_str(), x + 4, y + 2, 12, LIGHTGRAY);
 }
 
-void Render::draw(const World &world, const SimInfo &info, const std::vector<float> &history) {
+void drawGraph(const std::vector<float> &a, const std::vector<float> &b,
+                      int x, int y, int w, int h) {
+    DrawRectangle(x, y, w, h, Fade(BLACK, 0.4f));
+    DrawRectangleLines(x, y, w, h, GRAY);
+
+    size_t count = std::min(a.size(), static_cast<size_t>(w));
+    if (count < 2) return;
+
+    float maxValue = 1.f;
+    for (size_t i = a.size() - count; i < a.size(); i++) maxValue = std::max(maxValue, a[i]);
+    for (size_t i = b.size() - count; i < b.size(); i++) maxValue = std::max(maxValue, b[i]);
+
+    drawLine(a, count, maxValue, SKYBLUE, x, y, w, h);
+    drawLine(b, count, maxValue, RED, x, y, w, h);
+    DrawText(std::to_string(static_cast<int>(maxValue)).c_str(), x + 4, y + 2, 20, LIGHTGRAY);
+}
+
+void drawSpeciesPanel(const char *name, const SpeciesStats &s, Color color, int x, int y) {
+    DrawText((std::string(name) + ": " + std::to_string(s.count)).c_str(), x, y, 20, color);
+    DrawText(("Energy: " + std::to_string(static_cast<int>(s.avgEnergy))).c_str(), x, y + 25, 20, RAYWHITE);
+    DrawText(("Generation: " + std::to_string(s.maxGeneration)).c_str(), x, y + 50, 20, RAYWHITE);
+    DrawText(("Born/Died: " + std::to_string(s.births) + "/" + std::to_string(s.deaths)).c_str(),
+             x, y + 75, 20, RAYWHITE);
+    DrawText(("Lifespan: " + std::to_string(static_cast<int>(s.avgLifespan))).c_str(), x, y + 100, 20, RAYWHITE);
+}
+
+void Render::draw(const World &world, const SimInfo &info, const History &history) {
     BeginDrawing();
     ClearBackground(DARKGRAY);
+
+    const std::vector<float> &zones = world.zones();
+    float maxFertility = *std::max_element(zones.begin(), zones.end());
+    int cols = world.zoneCols();
+    int rows = world.zoneRows();
+    float cellW = world.width() / static_cast<float>(cols);
+    float cellH = world.height() / static_cast<float>(rows);
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            float t = zones[r * cols + c] / maxFertility;
+            DrawRectangle(static_cast<int>(c * cellW), static_cast<int>(r * cellH),
+                          static_cast<int>(cellW) + 1, static_cast<int>(cellH) + 1,
+                          Fade(DARKGREEN, 0.1f + 0.6f * t));
+        }
+    }
 
     for (const Food &f: world.foods()) {
         DrawCircle(static_cast<int>(f.x), static_cast<int>(f.y), 4.f, GREEN);
@@ -88,19 +122,17 @@ void Render::draw(const World &world, const SimInfo &info, const std::vector<flo
     DrawText(("Speed: " + mode).c_str(), 10, 10, 20, RAYWHITE);
     DrawText(("FPS: " + std::to_string(GetFPS())).c_str(), 10, 35, 20, RAYWHITE);
     DrawText(("Creatures: " + std::to_string(world.creatures().size())).c_str(), 10, 60, 20, RAYWHITE);
+    DrawText(("Seed: " + std::to_string(world.seed())).c_str(), 10, 85, 20, RAYWHITE);
     DrawText("Space: pause | Up/Down: speed | M: max | R: rays | P: predators", 10, GetScreenHeight() - 26, 20, LIGHTGRAY);
 
     const WorldStats &s = info.stats;
     int px = GetScreenWidth() - 320;
-    DrawText(("Herbivores: " + std::to_string(s.herbivoreCount)).c_str(), px, 10, 20, SKYBLUE);
-    DrawText(("Predators: " + std::to_string(s.predatorCount)).c_str(), px, 35, 20, RED);
-    DrawText(("Avg energy: " + std::to_string(static_cast<int>(s.avgEnergy))).c_str(), px, 60, 20, RAYWHITE);
-    DrawText(("Max generation: " + std::to_string(s.maxGeneration)).c_str(), px, 85, 20, RAYWHITE);
-    DrawText(("Births: " + std::to_string(s.births)).c_str(), px, 110, 20, RAYWHITE);
-    DrawText(("Deaths: " + std::to_string(s.deaths)).c_str(), px, 135, 20, RAYWHITE);
-    DrawText(("Avg lifespan (herb): " + std::to_string(static_cast<int>(s.avgLifespan))).c_str(), px, 160, 20,
-             RAYWHITE);
-    drawGraph(history, px, 195, 300, 120);
+    drawSpeciesPanel("Herbivores", s.herbivore, SKYBLUE, px, 10);
+    drawSpeciesPanel("Predators", s.predator, RED, px, 145);
+    DrawText("Population", px, 280, 20, RAYWHITE);
+    drawGraph(history.herbivoreCount, history.predatorCount, px, 305, 300, 100);
+    DrawText("Lifespan", px, 415, 20, RAYWHITE);
+    drawGraph(history.herbivoreLifespan, history.predatorLifespan, px, 440, 300, 100);
 
     EndDrawing();
 }

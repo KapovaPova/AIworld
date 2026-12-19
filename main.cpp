@@ -15,10 +15,10 @@ const unsigned long long kSampleSteps = 300; // точка графика раз
 
 int main() {
     WorldConfig config;
-    config.predator.reproduceEnergy = 180.f;
+    config.predator.reproduceEnergy = 185.f;
     World world(config);
 
-    std::mt19937 rng(123);
+    std::mt19937 rng(world.seed() + 1);
     std::uniform_real_distribution<float> distX(0.f, world.width());
     std::uniform_real_distribution<float> distY(0.f, world.height());
     for (int i = 0; i < 100; i++) {
@@ -27,7 +27,7 @@ int main() {
 
     Render render(static_cast<int>(world.width()), static_cast<int>(world.height()), "Evolution");
 
-    std::vector<float> history;
+    History history;
     unsigned long long lastSample = 0;
 
     bool paused = false;
@@ -79,7 +79,10 @@ int main() {
         WorldStats st = world.stats();
         while (lastSample < st.steps / kSampleSteps) {
             lastSample++;
-            history.push_back(st.avgLifespan);
+            history.herbivoreCount.push_back(static_cast<float>(st.herbivore.count));
+            history.predatorCount.push_back(static_cast<float>(st.predator.count));
+            history.herbivoreLifespan.push_back(st.herbivore.avgLifespan);
+            history.predatorLifespan.push_back(st.predator.avgLifespan);
         }
 
         SimInfo info;

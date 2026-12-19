@@ -11,30 +11,38 @@
 #include "food.h"
 #include "world_config.h"
 
-struct WorldStats {
-    int herbivoreCount = 0;
-    int predatorCount = 0;
+struct SpeciesStats {
+    int count = 0;
     float avgEnergy = 0.f;
     unsigned maxGeneration = 0; // среди живых
-    float avgLifespan = 0.f; // скользящее среднее по умершим голубым, в шагах
+    float avgLifespan = 0.f; // скользящее среднее по умершим, в шагах
     unsigned long long births = 0;
     unsigned long long deaths = 0;
+};
+
+struct WorldStats {
+    SpeciesStats herbivore;
+    SpeciesStats predator;
     unsigned long long steps = 0;
 };
+
 class World {
     WorldConfig cfg;
+    unsigned usedSeed;
     float foodAccumulator = 0.f;
-    float lifespanAvg = 0.f;
+    float lifespanAvg[2] = {0.f, 0.f};
     const int kChannels = 3; // еда, травоядные, хищники
-    unsigned long long births = 0;
-    unsigned long long deaths = 0;
+    unsigned long long births[2] = {0, 0};
+    unsigned long long deaths[2] = {0, 0};
     unsigned long long steps = 0;
     unsigned nextId = 1;
     unsigned nextSeed = 1;
-    std::mt19937 mutationRng{7};
-    std::mt19937 foodRng{42};
+    std::mt19937 mutationRng;
+    std::mt19937 foodRng;
+    std::mt19937 brainRng;
     std::vector<Creature> creatureList;
     std::vector<Food> foodList;
+    std::vector<float> fertility;
 
     void spawnFood();
     void growFood();
@@ -46,7 +54,9 @@ class World {
     void hunt(Creature &c);
 
 public:
-    explicit World(const WorldConfig &cfg);
+    World(const WorldConfig &cfg);
+
+    unsigned seed() const;
 
     WorldStats stats() const;
 
@@ -69,6 +79,12 @@ public:
     const std::vector<Creature> &creatures() const;
 
     const std::vector<Food> &foods() const;
+
+    const std::vector<float> &zones() const;
+
+    int zoneCols() const;
+
+    int zoneRows() const;
 };
 
 #endif //MAIN_WORLD_H
